@@ -22,10 +22,10 @@ nslookup novatech.local
 
 ### Evidence & Documentation
 
-![Network & Domain Join Validation](/screenshots/fs01-server-manager-ping-nslookup.png)
+![Network & Domain Join Validation](../screenshots/fs01-server-manager-ping-nslookup.png)
 *Figure 2.1: Connectivity and DNS resolution validation from FS-01.*
 
-![FS-01 Joined in ADUC](/screenshots/fs01-network-domain-join-validation.png)
+![FS-01 Joined in ADUC](../screenshots/fs01-network-domain-join-validation.png)
 *Figure 2.2: FS-01 computer object visible in Active Directory Users and Computers.*
 
 ---
