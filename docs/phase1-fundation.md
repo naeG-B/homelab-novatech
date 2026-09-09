@@ -31,10 +31,10 @@
 
 ### Evidence & Documentation
 
-![Static IP Configuration](../screenshots/f1-01-ip-statico.png)
+![Static IP Configuration](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-01-ip-statico.png)
 *Figure 1.1: Static IPv4 address and DNS server assignment.*
 
-![Hostname DC-01](../screenshots/f1-02-hostname.png)
+![Hostname DC-01](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-02-hostname.png)
 *Figure 1.2: Server hostname changed to DC-01.*
 
 ---
@@ -47,15 +47,15 @@
 
 ### Evidence & Documentation
 
-![AD DS Role Installation](../screenshots/f1-03-adds-installation.png)
+![AD DS Role Installation](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-03-adds-installation.png)
 
 *Figure 1.3: Completion of the AD DS role installation wizard.*
 
-![Domain Login Interface](../screenshots/f1-04-domain-login-prompt.png)
+![Domain Login Interface](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-04-domain-login-prompt.png)
 
 *Figure 1.4: Server login prompt reflecting the domain context (NOVATECH\Administrator).*
 
-![Server Manager AD DS & DNS Status](../screenshots/f1-05-server-manager-dashboard.png)
+![Server Manager AD DS & DNS Status](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-05-server-manager-dashboard.png)
 
 *Figure 1.5: Server Manager dashboard confirming active AD DS and DNS operational states.*
 
@@ -68,11 +68,11 @@
 
 ### Evidence & Documentation
 
-![PowerShell Script Execution Output](../screenshots/f1-06-powershell-execution.png)
+![PowerShell Script Execution Output](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-06-powershell-execution.png)
 
 *Figure 1.6: Execution output of the PowerShell provisioning script confirming OU and user account creation.*
 
-![Active Directory Users and Computers Structure](../screenshots/f1-07-ad-structure-dsa.png)
+![Active Directory Users and Computers Structure](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-07-ad-structure-dsa.png)
 
 *Figure 1.7: Active Directory Users and Computers (dsa.msc) displaying the newly generated OUs and populated user objects.*
 
@@ -92,10 +92,10 @@
 
 ### Evidence & Documentation
 
-![DHCP New Scope Wizard Completion](../screenshots/f1-08-dhcp-role-installed.png)
+![DHCP New Scope Wizard Completion](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-08-dhcp-role-installed.png)
 *Figure 1.8: Successful completion of the New Scope Wizard on DC-01.*
 
-![DHCP Scope Options & Configuration](../screenshots/f1-09-dhcp-scope-configured.png)
+![DHCP Scope Options & Configuration](https://raw.githubusercontent.com/naeG-B/homelab-novatech/master/screenshots/f1-09-dhcp-scope-configured.png)
 *Figure 1.9: DHCP console (dhcpmgmt.msc) displaying active Corporate-LAN scope and options.*
 
 ---
