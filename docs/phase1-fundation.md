@@ -11,6 +11,9 @@
 - **Gateway:** 192.168.10.1
 - **DNS:** 127.0.0.1 (Loopback)
 - **Domain:** novatech.local
+- **NetBIOS Name:** NOVATECH
+
+> ℹ️ **Localization Note:** Object identifiers (OUs, AD Groups, and SMB directories) are named using local Portuguese department conventions (`Financeiro`, `RH`, `TI`, `Vendas`, `Publico`) to simulate a regional subsidiary deployment, while technical documentation adheres to international English standards.
 
 ---
 
@@ -31,10 +34,12 @@
 
 ### Evidence & Documentation
 
-![Static IP Configuration](../screenshots/f1-01-ip-statico.png)
+![Static IP Configuration](../screenshots/f1-01-ip-static.png)
+
 *Figure 1.1: Static IPv4 address and DNS server assignment.*
 
 ![Hostname DC-01](../screenshots/f1-02-hostname.png)
+
 *Figure 1.2: Server hostname changed to DC-01.*
 
 ---
@@ -43,6 +48,7 @@
 - Installed the **Active Directory Domain Services (AD DS)** and **DNS Server** roles on `DC-01`.
 - Promoted the server to a Primary Domain Controller, initializing a new Active Directory forest named **`novatech.local`**.
 - Configured Directory Services Restore Mode (DSRM) credentials and confirmed NetBIOS domain name assignment as **`NOVATECH`**.
+- **Forest & Domain Functional Level:** `Windows Server 2016` — selected during the forest creation wizard.
 - Validated automatic DNS zone creation and Global Catalog (GC) designation.
 
 ### Evidence & Documentation

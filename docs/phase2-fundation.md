@@ -69,18 +69,50 @@ New-SmbShare -Name "CompanyData" -Path "C:\CompanyData" -FullAccess "Everyone"
 
 ---
 
-## 3. NTFS Access Control Lists (ACLs) & Security Model
+## 3. Group Nesting (AGDLP Core Step)
 
-Access control was implemented following the AGDLP strategy. Permission inheritance was broken on all departmental subdirectories to enforce the Principle of Least Privilege (PoLP).
-
-### Applied PowerShell Automation Script
+The core of the AGDLP model lies in nesting: Global Groups (which contain the actual user **A**ccounts) are added as members of Domain Local Groups (which hold the **P**ermissions on the resource). This step links the `GRP_<Dept>_RW` global groups to their corresponding `DL_<Dept>_Modify` domain local groups.
 
 ```powershell
-function Set-FolderPermissions ($FolderPath, $GroupName) {
-    if (Test-Path $FolderPath) {
-        $Acl = Get-Acl $FolderPath
+# --- GROUP NESTING (Global Group inside Domain Local Group) ---
+Add-ADGroupMember -Identity "DL_Financeiro_Modify" -Members "GRP_Financeiro_RW"
+Add-ADGroupMember -Identity "DL_RH_Modify"         -Members "GRP_RH_RW"
+Add-ADGroupMember -Identity "DL_TI_Modify"         -Members "GRP_TI_RW"
+Add-ADGroupMember -Identity "DL_Vendas_Modify"     -Members "GRP_Vendas_RW"
+```
 
-        # Disable inheritance and purge inherited permissions
+### Evidence & Documentation
+
+![Group Nesting Validation](../screenshots/fs01-group-nesting-aduc.png)
+*Figure 2.4: ADUC "Members" tab of `DL_Financeiro_Modify` showing `GRP_Financeiro_RW` nested inside it, confirming the Global-to-Domain-Local relationship.*
+
+---
+
+## 4. NTFS Access Control Lists (ACLs) & Security Model (AGDLP)
+
+Access control was implemented following the **pure AGDLP strategy** (Account → Global Group → Domain Local Group → Permission). Permission inheritance was broken on all departmental subdirectories to enforce the Principle of Least Privilege (PoLP), and NTFS permissions were assigned to Domain Local groups rather than directly to Global groups.
+
+### Root Folder Configuration (C:\CompanyData)
+
+```powershell
+# --- ROOT CONFIGURATION (C:\CompanyData) ---
+$Acl = Get-Acl "C:\CompanyData"
+$Acl.SetAccessRuleProtection($true, $false)  # Remove inheritance
+$Rule = New-Object System.Security.AccessControl.FileSystemAccessRule("NOVATECH\Domain Admins", "FullControl", "ContainerInherit, ObjectInherit", "None", "Allow")
+$Acl.AddAccessRule($Rule)
+$Rule = New-Object System.Security.AccessControl.FileSystemAccessRule("NOVATECH\Domain Users", "ReadAndExecute", "ContainerInherit, ObjectInherit", "None", "Allow")
+$Acl.AddAccessRule($Rule)
+Set-Acl -Path "C:\CompanyData" -AclObject $Acl
+```
+
+### Departmental Folders — Applied PowerShell Automation Script (AGDLP)
+
+```powershell
+function Set-FolderPermissions {
+    param($FolderPath, $DeptName)
+    if (Test-Path $FolderPath) {
+        # Remove inheritance
+        $Acl = Get-Acl $FolderPath
         $Acl.SetAccessRuleProtection($true, $false)
 
         # Domain Admins - Full Control
@@ -89,39 +121,59 @@ function Set-FolderPermissions ($FolderPath, $GroupName) {
         )
         $Acl.AddAccessRule($AdminRule)
 
-        # Security Group / Target Group - Modify Access
+        # DOMAIN LOCAL (DL) GROUP - MODIFY (PURE AGDLP!)
+        $DLGroup = "NOVATECH\DL_${DeptName}_Modify"
         $GroupRule = New-Object System.Security.AccessControl.FileSystemAccessRule(
-            "NOVATECH\$GroupName", "Modify", "ContainerInherit, ObjectInherit", "None", "Allow"
+            $DLGroup, "Modify", "ContainerInherit, ObjectInherit", "None", "Allow"
         )
         $Acl.AddAccessRule($GroupRule)
 
         Set-Acl -Path $FolderPath -AclObject $Acl
-        Write-Host "Permissions applied successfully: $FolderPath" -ForegroundColor Green
+        Write-Host "AGDLP permissions applied to: $FolderPath (using $DLGroup)" -ForegroundColor Green
     }
 }
 
-# Execute explicit ACL mappings
-Set-FolderPermissions -FolderPath "C:\CompanyData\Financeiro" -GroupName "GRP_Financeiro_RW"
-Set-FolderPermissions -FolderPath "C:\CompanyData\RH"         -GroupName "GRP_RH_RW"
-Set-FolderPermissions -FolderPath "C:\CompanyData\TI"         -GroupName "GRP_TI_RW"
-Set-FolderPermissions -FolderPath "C:\CompanyData\Vendas"     -GroupName "GRP_Vendas_RW"
-Set-FolderPermissions -FolderPath "C:\CompanyData\Publico"    -GroupName "Domain Users"
+# Applied to each department
+Set-FolderPermissions -FolderPath "C:\CompanyData\Financeiro" -DeptName "Financeiro"
+Set-FolderPermissions -FolderPath "C:\CompanyData\RH" -DeptName "RH"
+Set-FolderPermissions -FolderPath "C:\CompanyData\TI" -DeptName "TI"
+Set-FolderPermissions -FolderPath "C:\CompanyData\Vendas" -DeptName "Vendas"
+```
+
+### Publico Folder Configuration (Read-Only)
+
+```powershell
+# --- PUBLICO FOLDER CONFIGURATION (Read-Only) ---
+$Acl = Get-Acl "C:\CompanyData\Publico"
+$Acl.SetAccessRuleProtection($true, $false)
+$Rule = New-Object System.Security.AccessControl.FileSystemAccessRule("NOVATECH\Domain Admins", "FullControl", "ContainerInherit, ObjectInherit", "None", "Allow")
+$Acl.AddAccessRule($Rule)
+$Rule = New-Object System.Security.AccessControl.FileSystemAccessRule("NOVATECH\Domain Users", "ReadAndExecute", "ContainerInherit, ObjectInherit", "None", "Allow")
+$Acl.AddAccessRule($Rule)
+Set-Acl -Path "C:\CompanyData\Publico" -AclObject $Acl
 ```
 
 ### Evidence & Documentation
 
 ![NTFS Permissions Applied](../screenshots/fs01-ntfs-permissions-applied.png)
-*Figure 2.4: NTFS ACLs successfully applied to departmental folders, confirmed via PowerShell output.*
+*Figure 2.5: NTFS ACLs successfully applied to departmental folders, confirmed via PowerShell output.*
 
 ---
 
-## 4. Permissions Matrix Summary
+## 5. Permissions Matrix Summary
 
-| Directory | SMB Share Permission | NTFS Access Group | Granted Access Level |
+| Directory | SMB Share Permission | NTFS Group (AGDLP) | Access Level |
 |---|---|---|---|
-| `C:\CompanyData` | Everyone (Full Control) | Domain Admins, Domain Users | Read & Execute |
-| `..\Financeiro` | Inherited (CompanyData) | Domain Admins, GRP_Financeiro_RW | Full Control / Modify |
-| `..\RH` | Inherited (CompanyData) | Domain Admins, GRP_RH_RW | Full Control / Modify |
-| `..\TI` | Inherited (CompanyData) | Domain Admins, GRP_TI_RW | Full Control / Modify |
-| `..\Vendas` | Inherited (CompanyData) | Domain Admins, GRP_Vendas_RW | Full Control / Modify |
-| `..\Publico` | Inherited (CompanyData) | Domain Admins, Domain Users | Full Control / Modify |
+| `C:\CompanyData` | Everyone (Full Control) | `NOVATECH\Domain Admins` / `NOVATECH\Domain Users` | Full Control / Read & Execute (List) |
+| `..\Financeiro` | Inherited | `NOVATECH\DL_Financeiro_Modify` (contains `GRP_Financeiro_RW`) | Modify |
+| `..\RH` | Inherited | `NOVATECH\DL_RH_Modify` (contains `GRP_RH_RW`) | Modify |
+| `..\TI` | Inherited | `NOVATECH\DL_TI_Modify` (contains `GRP_TI_RW`) | Modify |
+| `..\Vendas` | Inherited | `NOVATECH\DL_Vendas_Modify` (contains `GRP_Vendas_RW`) | Modify |
+| `..\Publico` | Inherited | `NOVATECH\Domain Users` | Read & Execute |
+
+---
+
+## 6. Technical Note on the AGDLP Implementation
+
+📌 **Note on the AGDLP Implementation:**
+Unlike a simplified approach (which applies permissions directly to Global Groups), this lab implements AGDLP in its pure, scalable form. NTFS permissions were assigned to Domain Local Groups (`DL_<Dept>_Modify`), which in turn contain the Global Groups (`GRP_<Dept>_RW`). This architecture ensures that, in the future, the company could add users from external domains or forests without needing to reconfigure the ACLs directly, preserving resilience and the principle of least privilege.
